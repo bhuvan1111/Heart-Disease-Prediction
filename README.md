@@ -1,6 +1,6 @@
 # Heart Disease Prediction — Production Machine Learning System
 
-[![CI Pipeline](https://github.com/username/Heart-Disease-Prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/username/Heart-Disease-Prediction/actions)
+[![CI Pipeline](https://github.com/bhuvan1111/Heart-Disease-Prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/bhuvan1111/Heart-Disease-Prediction/actions)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/downloads/)
 [![DVC Tracked](https://img.shields.io/badge/DVC-Tracked%20Pipelines-9cf.svg)](https://dvc.org)
 [![MLflow Tracking](https://img.shields.io/badge/MLflow-Experiment%20Tracking-0194E2.svg)](https://mlflow.org)
@@ -162,7 +162,7 @@ Heart-Disease-Prediction/
 
 ### Step 1: Clone Repository
 ```bash
-git clone https://github.com/username/Heart-Disease-Prediction.git
+git clone https://github.com/bhuvan1111/Heart-Disease-Prediction.git
 cd Heart-Disease-Prediction
 ```
 
