@@ -1,0 +1,61 @@
+stages:
+  data_ingestion:
+    cmd: python src/Heart/data_ingestion.py
+    deps:
+      - src/Heart/data_ingestion.py
+      - src/Heart/components/data_ingestion.py
+      - data/heart.csv
+    params:
+      - base.random_state
+      - base.target_column
+      - data_ingestion.raw_data_path
+      - data_ingestion.test_size
+    outs:
+      - Artifacts/data_ingestion/raw.csv
+      - Artifacts/data_ingestion/train.csv
+      - Artifacts/data_ingestion/test.csv
+
+  data_transformation:
+    cmd: python src/Heart/data_transformation.py
+    deps:
+      - src/Heart/data_transformation.py
+      - src/Heart/components/data_transformation.py
+      - Artifacts/data_ingestion/train.csv
+      - Artifacts/data_ingestion/test.csv
+    params:
+      - data_transformation.imputation_strategy_num
+      - data_transformation.scaling
+    outs:
+      - Artifacts/data_transformation/train_transformed.npy
+      - Artifacts/data_transformation/test_transformed.npy
+      - Artifacts/data_transformation/preprocessor.pkl
+
+  model_trainer:
+    cmd: python src/Heart/model_trainer.py
+    deps:
+      - src/Heart/model_trainer.py
+      - src/Heart/components/model_trainer.py
+      - Artifacts/data_transformation/train_transformed.npy
+      - Artifacts/data_transformation/test_transformed.npy
+    params:
+      - model_trainer.models
+    outs:
+      - Artifacts/model_trainer/model.pkl
+
+  model_evaluation:
+    cmd: python src/Heart/model_evaluation.py
+    deps:
+      - src/Heart/model_evaluation.py
+      - src/Heart/components/model_evaluation.py
+      - Artifacts/model_trainer/model.pkl
+      - Artifacts/data_transformation/test_transformed.npy
+    params:
+      - model_evaluation.mlflow_experiment_name
+    metrics:
+      - Artifacts/model_evaluation/metrics.json:
+          cache: false
+    plots:
+      - Artifacts/model_evaluation/confusion_matrix.png:
+          cache: false
+      - Artifacts/model_evaluation/roc_curve.png:
+          cache: false

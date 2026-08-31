@@ -1,0 +1,16 @@
+# Add patterns of files dvc should ignore, which could be
+# files with sensitive data or intermediate cache files.
+#
+# Examples:
+#   *log
+#   dir/
+*.log
+logs/
+.git/
+.hg/
+.dvc/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+venv/
+.env/

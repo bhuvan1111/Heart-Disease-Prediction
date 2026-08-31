@@ -1,0 +1,49 @@
+base:
+  project_name: "Heart-Disease-Prediction"
+  random_state: 42
+  target_column: "target"
+
+data_ingestion:
+  raw_data_path: "data/heart.csv"
+  test_size: 0.20
+  stratify: true
+
+data_transformation:
+  imputation_strategy_num: "median"
+  imputation_strategy_cat: "most_frequent"
+  scaling: "standard"
+
+model_trainer:
+  model_name: "RandomForestClassifier"
+  models:
+    RandomForestClassifier:
+      n_estimators: 100
+      max_depth: 6
+      min_samples_split: 4
+      min_samples_leaf: 2
+      random_state: 42
+    LogisticRegression:
+      C: 1.0
+      penalty: "l2"
+      solver: "liblinear"
+      max_iter: 500
+      random_state: 42
+    GradientBoostingClassifier:
+      n_estimators: 100
+      learning_rate: 0.05
+      max_depth: 3
+      random_state: 42
+    SVC:
+      C: 1.0
+      kernel: "rbf"
+      probability: true
+      random_state: 42
+
+model_evaluation:
+  metrics:
+    - "accuracy"
+    - "precision"
+    - "recall"
+    - "f1_score"
+    - "roc_auc"
+  mlflow_experiment_name: "Heart-Disease-Prediction"

@@ -1,0 +1,156 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/Heart/data_ingestion.py
+    deps:
+    - path: data/heart.csv
+      hash: md5
+      md5: 5eab438e04f092283a53bacac718f09f
+      size: 14865
+    - path: src/Heart/components/data_ingestion.py
+      hash: md5
+      md5: 54aaa57cc6502bcb7bc95894e694a78c
+      size: 3545
+    - path: src/Heart/data_ingestion.py
+      hash: md5
+      md5: b911b7e7281a73a87dc37e6e4f4b6c15
+      size: 774
+    params:
+      params.yaml:
+        base.random_state: 42
+        base.target_column: target
+        data_ingestion.raw_data_path: data/heart.csv
+        data_ingestion.test_size: 0.2
+    outs:
+    - path: Artifacts/data_ingestion/raw.csv
+      hash: md5
+      md5: 6a23da6b34ff10a03073e6d0a9947318
+      size: 15266
+    - path: Artifacts/data_ingestion/test.csv
+      hash: md5
+      md5: d2bd969b6744813e9f2d6f956e019a20
+      size: 3117
+    - path: Artifacts/data_ingestion/train.csv
+      hash: md5
+      md5: 51be73ed8d5bf45488a7320c98c70d23
+      size: 12230
+  data_transformation:
+    cmd: python src/Heart/data_transformation.py
+    deps:
+    - path: Artifacts/data_ingestion/test.csv
+      hash: md5
+      md5: d2bd969b6744813e9f2d6f956e019a20
+      size: 3117
+    - path: Artifacts/data_ingestion/train.csv
+      hash: md5
+      md5: 51be73ed8d5bf45488a7320c98c70d23
+      size: 12230
+    - path: src/Heart/components/data_transformation.py
+      hash: md5
+      md5: 5cf3da544fd2c7a25af2dbb1855a7946
+      size: 6175
+    - path: src/Heart/data_transformation.py
+      hash: md5
+      md5: 0d50dda107dd2644e537a8ad8ea14863
+      size: 995
+    params:
+      params.yaml:
+        data_transformation.imputation_strategy_num: median
+        data_transformation.scaling: standard
+    outs:
+    - path: Artifacts/data_transformation/preprocessor.pkl
+      hash: md5
+      md5: 81857d82c3704d7826616f19fff973b5
+      size: 3421
+    - path: Artifacts/data_transformation/test_transformed.npy
+      hash: md5
+      md5: 220cd322860240b0b663ad6f4a8b6b5f
+      size: 9088
+    - path: Artifacts/data_transformation/train_transformed.npy
+      hash: md5
+      md5: 891cb1ffaa46a80ebc9e06cf3a0ca2ae
+      size: 35968
+  model_trainer:
+    cmd: python src/Heart/model_trainer.py
+    deps:
+    - path: Artifacts/data_transformation/test_transformed.npy
+      hash: md5
+      md5: 220cd322860240b0b663ad6f4a8b6b5f
+      size: 9088
+    - path: Artifacts/data_transformation/train_transformed.npy
+      hash: md5
+      md5: 891cb1ffaa46a80ebc9e06cf3a0ca2ae
+      size: 35968
+    - path: src/Heart/components/model_trainer.py
+      hash: md5
+      md5: 9059b853164798366cc0f17eebb36e83
+      size: 5910
+    - path: src/Heart/model_trainer.py
+      hash: md5
+      md5: 299bbe7ee94de10103a99d0d80a52329
+      size: 1089
+    params:
+      params.yaml:
+        model_trainer.models:
+          RandomForestClassifier:
+            n_estimators: 100
+            max_depth: 6
+            min_samples_split: 4
+            min_samples_leaf: 2
+            random_state: 42
+          LogisticRegression:
+            C: 1.0
+            penalty: l2
+            solver: liblinear
+            max_iter: 500
+            random_state: 42
+          GradientBoostingClassifier:
+            n_estimators: 100
+            learning_rate: 0.05
+            max_depth: 3
+            random_state: 42
+          SVC:
+            C: 1.0
+            kernel: rbf
+            probability: true
+            random_state: 42
+    outs:
+    - path: Artifacts/model_trainer/model.pkl
+      hash: md5
+      md5: b877671dccf6d2d3db2c976b87adeac3
+      size: 76694
+  model_evaluation:
+    cmd: python src/Heart/model_evaluation.py
+    deps:
+    - path: Artifacts/data_transformation/test_transformed.npy
+      hash: md5
+      md5: 220cd322860240b0b663ad6f4a8b6b5f
+      size: 9088
+    - path: Artifacts/model_trainer/model.pkl
+      hash: md5
+      md5: b877671dccf6d2d3db2c976b87adeac3
+      size: 76694
+    - path: src/Heart/components/model_evaluation.py
+      hash: md5
+      md5: e2df6edf856dbeff389145607270add5
+      size: 6993
+    - path: src/Heart/model_evaluation.py
+      hash: md5
+      md5: fa0d004a648c24ccfdc8d3bc4afed862
+      size: 1075
+    params:
+      params.yaml:
+        model_evaluation.mlflow_experiment_name: Heart-Disease-Prediction
+    outs:
+    - path: Artifacts/model_evaluation/confusion_matrix.png
+      hash: md5
+      md5: 68ae863f9f479582e93fa1ce69d4550b
+      size: 19318
+    - path: Artifacts/model_evaluation/metrics.json
+      hash: md5
+      md5: 432d8a8f42c582ba9c92b8359e489666
+      size: 314
+    - path: Artifacts/model_evaluation/roc_curve.png
+      hash: md5
+      md5: 7d4e23c688a6333b2cd1cefb57136629
+      size: 27639
