@@ -1,7 +1,13 @@
 import os
 import sys
-from flask import Flask, request, render_template, jsonify
 from pathlib import Path
+
+# Add src directory to Python path
+BASE_DIR = Path(__file__).resolve().parent
+SRC_DIR = BASE_DIR / "src"
+sys.path.insert(0, str(SRC_DIR))
+
+from flask import Flask, request, render_template, jsonify
 
 from Heart.pipeline.prediction_pipeline import CustomData, PredictPipeline
 from Heart.logger import logger
