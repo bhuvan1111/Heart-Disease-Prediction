@@ -6,27 +6,33 @@ from pathlib import Path
 # Create unique log file name with timestamp
 LOG_FILE = f"{datetime.now().strftime('%Y_%m_%d_%H_%M_%S')}.log"
 
-# Define logs directory in root path
-LOGS_DIR = Path("logs")
-LOGS_DIR.mkdir(parents=True, exist_ok=True)
-
-LOG_FILE_PATH = LOGS_DIR / LOG_FILE
-
-# Configure root logger
-logging.basicConfig(
-    filename=str(LOG_FILE_PATH),
-    format="[%(asctime)s] %(lineno)d %(name)s - %(levelname)s - %(message)s",
-    level=logging.INFO,
-)
-
-# Also output logs to stdout
-console_handler = logging.StreamHandler()
-console_handler.setLevel(logging.INFO)
-formatter = logging.Formatter("[%(asctime)s] %(levelname)s - %(message)s")
-console_handler.setFormatter(formatter)
-
-# Add handler if not already present
-if not any(isinstance(h, logging.StreamHandler) for h in logging.getLogger().handlers):
-    logging.getLogger().addHandler(console_handler)
-
 logger = logging.getLogger("HeartDiseasePrediction")
+logger.setLevel(logging.INFO)
+
+# Console / Stream handler (always supported on serverless / cloud)
+if not any(isinstance(h, logging.StreamHandler) for h in logger.handlers):
+    console_handler = logging.StreamHandler()
+    console_handler.setLevel(logging.INFO)
+    formatter = logging.Formatter("[%(asctime)s] %(levelname)s - %(message)s")
+    console_handler.setFormatter(formatter)
+    logger.addHandler(console_handler)
+
+# Optional file logging (handles read-only serverless filesystems gracefully)
+try:
+    if os.environ.get("VERCEL") or os.environ.get("AWS_EXECUTION_ENV"):
+        LOGS_DIR = Path("/tmp/logs")
+    else:
+        LOGS_DIR = Path("logs")
+
+    LOGS_DIR.mkdir(parents=True, exist_ok=True)
+    LOG_FILE_PATH = LOGS_DIR / LOG_FILE
+
+    file_handler = logging.FileHandler(LOG_FILE_PATH)
+    file_handler.setLevel(logging.INFO)
+    file_handler.setFormatter(
+        logging.Formatter("[%(asctime)s] %(lineno)d %(name)s - %(levelname)s - %(message)s")
+    )
+    logger.addHandler(file_handler)
+except (PermissionError, OSError):
+    pass  # Fallback to console logging on read-only filesystems
+
